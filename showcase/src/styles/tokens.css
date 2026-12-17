@@ -1,0 +1,36 @@
+:root {
+  /* Aerospace case study — dark slate, cool steel, one amber signal */
+  --bg: #0b1017;
+  --bg-deep: #070b11;
+  --paper: #121925;
+  --paper-2: #182131;
+  --ink: #e6edf5;
+  --ink-soft: #a8b6c7;
+  --muted: #7d8fa3;
+  --rule: #243042;
+  --rule-strong: #3a4d63;
+  --steel: #8fa3b8;
+  --navy: #1e334a;
+  --navy-deep: #e6edf5;
+  --signal: #e0a045;
+  --signal-soft: #c4852e;
+  --sea: #6f97b3;
+  --ok: #4a9b72;
+
+  --font-display: 'Bricolage Grotesque', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  --radius: 2px;
+  --max: 70rem;
+  --shadow: 0 1px 0 rgba(255, 255, 255, 0.03), 0 18px 48px rgba(0, 0, 0, 0.35);
+}
