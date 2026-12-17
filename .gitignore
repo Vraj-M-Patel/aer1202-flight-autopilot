@@ -1,0 +1,11 @@
+# Redundant archive (source files are tracked individually)
+*.zip
+
+# MATLAB / Simulink local clutter
+*.asv
+*.autosave
+slprj/
+*_ert_rtw/
+*.slxc
+.DS_Store
+Thumbs.db
