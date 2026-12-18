@@ -57,8 +57,9 @@ export function MissionConcept() {
         PATH FOLLOW
       </text>
 
-      {/* Desired route */}
+      {/* Desired route — fades in after the flown path draws */}
       <path
+        className="mission-concept-path--guide"
         d={boxPath}
         fill="none"
         stroke="#4d627a"
@@ -70,16 +71,19 @@ export function MissionConcept() {
 
       {/* Flown path through WP4 */}
       <path
+        className="mission-concept-path--draw"
         d={boxPath}
+        pathLength={1}
         fill="none"
         stroke="#9ec0dc"
-        strokeWidth="3"
+        strokeWidth="3.75"
         strokeLinejoin="round"
         strokeLinecap="round"
       />
 
       {/* Final leg highlighted as approach (same geometry — not a side spur) */}
       <line
+        className="mission-concept-approach"
         x1={wp4.x}
         y1={wp3.y + r + 8}
         x2={wp4.x}
@@ -89,6 +93,7 @@ export function MissionConcept() {
         strokeLinecap="round"
       />
       <line
+        className="mission-concept-approach"
         x1={wp4.x}
         y1={wp4.y}
         x2={land.x}
