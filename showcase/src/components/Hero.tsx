@@ -1,4 +1,5 @@
 import { LINKS } from '../data/links'
+import { IconGitHub, IconPdf, IconPlay } from './icons'
 import { MissionConcept } from './MissionConcept'
 
 type Props = {
@@ -17,13 +18,26 @@ export function Hero({ onPlayMission, playDisabled }: Props) {
           nonlinear 6-DOF Simulink validation.
         </p>
         <div className="hero-actions">
-          <button type="button" className="btn btn-amber" onClick={onPlayMission} disabled={playDisabled}>
+          <button
+            type="button"
+            className="btn btn-amber"
+            onClick={onPlayMission}
+            disabled={playDisabled}
+          >
+            <IconPlay />
             Play mission
           </button>
           <a className="btn btn-ghost" href={LINKS.pdf} target="_blank" rel="noopener noreferrer">
+            <IconPdf />
             Report (PDF)
           </a>
-          <a className="btn btn-ghost" href={LINKS.githubRepo} target="_blank" rel="noopener noreferrer">
+          <a
+            className="btn btn-ghost"
+            href={LINKS.githubRepo}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <IconGitHub />
             GitHub
           </a>
         </div>
@@ -31,7 +45,7 @@ export function Hero({ onPlayMission, playDisabled }: Props) {
 
       <button
         type="button"
-        className="hero-visual hero-visual--concept"
+        className="hero-visual hero-visual--concept hud-frame"
         onClick={onPlayMission}
         disabled={playDisabled}
         aria-label="Play mission"

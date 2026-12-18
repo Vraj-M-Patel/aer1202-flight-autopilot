@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { MissionData, MissionSample } from '../data/missionTypes'
 import { missionPhase } from '../lib/missionPhase'
+import { IconPause, IconPlay } from './icons'
 
 type Props = {
   data: MissionData
@@ -37,6 +38,7 @@ export function MissionScrubber({
       </div>
       <div className="scrubber-controls">
         <button type="button" className="btn btn-amber" onClick={onToggle}>
+          {playing ? <IconPause /> : <IconPlay />}
           {playing ? 'Pause' : 'Play mission'}
         </button>
         <input

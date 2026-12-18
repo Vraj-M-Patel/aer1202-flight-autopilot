@@ -16,6 +16,14 @@ export function AircraftMarker({ x, y, headingDeg, phiRad = 0, scale = 1 }: Prop
 
   return (
     <g transform={`translate(${x} ${y}) rotate(${headingDeg})`} aria-hidden="true">
+      <ellipse
+        className="aircraft-trail"
+        cx="0"
+        cy="0"
+        rx={18 * s}
+        ry={10 * s}
+        fill="rgba(224, 160, 69, 0.18)"
+      />
       <ellipse cx={shadowX} cy="4" rx="12" ry="5" fill="rgba(0,0,0,0.35)" />
       <g transform={`scale(${s * flatten}, ${s}) skewX(${skew})`}>
         <path

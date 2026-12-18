@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Lightbox, type LightboxItem } from './Lightbox'
 
 type Figure = {
   src: string
@@ -19,25 +20,57 @@ const FIGURES: Figure[] = [
     missingNote: 'Export PNG: h vs time / distance',
   },
   {
-    src: '/figures/cross-track-bank.png',
+    src: '/figures/cross-track-bank.png?v=16x10',
     caption: 'Cross-track error and bank during mission',
     missingNote: 'Export PNG: y and φ time history',
   },
 ]
 
-function FigureSlot({ figure }: { figure: Figure }) {
+function FigureSlot({
+  figure,
+  onOpen,
+}: {
+  figure: Figure
+  onOpen: (el: HTMLElement) => void
+}) {
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
-  const showPlaceholder = failed || !loaded
+  const btnRef = useRef<HTMLButtonElement>(null)
+
+  if (failed) {
+    return (
+      <figure className="gallery-item">
+        <div className="gallery-frame">
+          <div className="gallery-placeholder">
+            <span className="mono">Figure pending</span>
+            <span className="gallery-hint">{figure.missingNote}</span>
+          </div>
+        </div>
+        <figcaption>{figure.caption}</figcaption>
+      </figure>
+    )
+  }
 
   return (
     <figure className="gallery-item">
-      <div className="gallery-frame">
-        {!failed ? (
+      {/* Outer div owns aspect-ratio — Chrome can ignore it on <button> when an img has intrinsic size */}
+      <div className={`gallery-frame hud-frame${loaded ? '' : ' is-loading'}`}>
+        <button
+          ref={btnRef}
+          type="button"
+          className="gallery-hit"
+          onClick={() => {
+            if (!loaded || !btnRef.current) return
+            onOpen(btnRef.current)
+          }}
+          disabled={!loaded}
+          aria-label={loaded ? `Enlarge figure: ${figure.caption}` : `Loading figure: ${figure.caption}`}
+        >
           <img
             src={figure.src}
             alt={figure.caption}
             loading="lazy"
+            decoding="async"
             onLoad={() => setLoaded(true)}
             onError={() => {
               setFailed(true)
@@ -45,13 +78,14 @@ function FigureSlot({ figure }: { figure: Figure }) {
             }}
             style={{ opacity: loaded ? 1 : 0 }}
           />
-        ) : null}
-        {showPlaceholder ? (
-          <div className="gallery-placeholder">
-            <span className="mono">Figure pending</span>
-            <span className="gallery-hint">{figure.missingNote}</span>
-          </div>
-        ) : null}
+          {!loaded ? (
+            <div className="gallery-placeholder">
+              <span className="mono">Loading…</span>
+            </div>
+          ) : (
+            <span className="gallery-zoom-hint mono">Click to enlarge</span>
+          )}
+        </button>
       </div>
       <figcaption>{figure.caption}</figcaption>
     </figure>
@@ -59,6 +93,30 @@ function FigureSlot({ figure }: { figure: Figure }) {
 }
 
 export function ResultsGallery() {
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
+  const triggerRef = useRef<HTMLElement | null>(null)
+
+  const lightboxItems: LightboxItem[] = FIGURES.map(({ src, caption }) => ({ src, caption }))
+
+  const close = useCallback(() => {
+    setOpenIndex(null)
+    triggerRef.current?.focus()
+    triggerRef.current = null
+  }, [])
+
+  useEffect(() => {
+    if (openIndex == null) return
+    const onFocus = (e: FocusEvent) => {
+      const root = document.querySelector('.lightbox')
+      if (!root || !(e.target instanceof Node)) return
+      if (!root.contains(e.target)) {
+        root.querySelector<HTMLElement>('.lightbox-close')?.focus()
+      }
+    }
+    document.addEventListener('focusin', onFocus)
+    return () => document.removeEventListener('focusin', onFocus)
+  }, [openIndex])
+
   return (
     <section className="results-section" aria-labelledby="results-h">
       <div className="section-head">
@@ -66,10 +124,25 @@ export function ResultsGallery() {
         <p className="section-kicker">Q2c mission plots from the nonlinear 6-DOF run</p>
       </div>
       <div className="gallery-grid">
-        {FIGURES.map((figure) => (
-          <FigureSlot key={figure.src} figure={figure} />
+        {FIGURES.map((figure, i) => (
+          <FigureSlot
+            key={figure.src}
+            figure={figure}
+            onOpen={(el) => {
+              triggerRef.current = el
+              setOpenIndex(i)
+            }}
+          />
         ))}
       </div>
+      {openIndex != null ? (
+        <Lightbox
+          items={lightboxItems}
+          index={openIndex}
+          onClose={close}
+          onIndexChange={setOpenIndex}
+        />
+      ) : null}
     </section>
   )
 }

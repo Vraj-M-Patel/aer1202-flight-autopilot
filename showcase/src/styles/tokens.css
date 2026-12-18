@@ -14,8 +14,10 @@
   --navy-deep: #e6edf5;
   --signal: #e0a045;
   --signal-soft: #c4852e;
+  --signal-dim: rgba(224, 160, 69, 0.14);
   --sea: #6f97b3;
   --ok: #4a9b72;
+  --grid: rgba(143, 163, 184, 0.06);
 
   --font-display: 'Bricolage Grotesque', 'IBM Plex Sans', system-ui, sans-serif;
   --font-sans: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
@@ -31,6 +33,8 @@
   --space-8: 4.5rem;
 
   --radius: 2px;
+  --radius-lg: 6px;
   --max: 70rem;
   --shadow: 0 1px 0 rgba(255, 255, 255, 0.03), 0 18px 48px rgba(0, 0, 0, 0.35);
+  --shadow-hud: inset 0 0 0 1px var(--rule), 0 0 0 1px rgba(0, 0, 0, 0.4);
 }
