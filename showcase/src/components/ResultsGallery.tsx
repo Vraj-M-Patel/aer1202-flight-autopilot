@@ -10,17 +10,17 @@ type Figure = {
 /** Q2c mission plots only. */
 const FIGURES: Figure[] = [
   {
-    src: '/figures/mission-ground-track.png',
+    src: '/figures/mission-ground-track.png?v=style3',
     caption: 'Nonlinear mission ground track (Q2c)',
     missingNote: 'Export PNG from MATLAB mission plot',
   },
   {
-    src: '/figures/altitude-tracking.png',
+    src: '/figures/altitude-tracking.png?v=style3',
     caption: 'Altitude tracking vs reference',
     missingNote: 'Export PNG: h vs time / distance',
   },
   {
-    src: '/figures/cross-track-bank.png?v=16x10',
+    src: '/figures/cross-track-bank.png?v=style3',
     caption: 'Cross-track error and bank during mission',
     missingNote: 'Export PNG: y and φ time history',
   },
@@ -54,7 +54,7 @@ function FigureSlot({
   return (
     <figure className="gallery-item">
       {/* Outer div owns aspect-ratio — Chrome can ignore it on <button> when an img has intrinsic size */}
-      <div className={`gallery-frame hud-frame${loaded ? '' : ' is-loading'}`}>
+      <div className={`gallery-frame${loaded ? '' : ' is-loading'}`}>
         <button
           ref={btnRef}
           type="button"

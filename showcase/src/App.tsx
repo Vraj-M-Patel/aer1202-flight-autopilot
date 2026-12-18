@@ -20,7 +20,7 @@ function isMissionData(value: unknown): value is MissionData {
 export default function App() {
   const [data, setData] = useState<MissionData | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const playback = useMissionPlayback(data, { wallDurationSec: 32 })
+  const playback = useMissionPlayback(data, { wallDurationSec: 10 })
 
   useEffect(() => {
     let cancelled = false
@@ -57,7 +57,7 @@ export default function App() {
     <main>
       <Hero onPlayMission={playMission} playDisabled={!data} />
 
-      <section className="mission-section" aria-labelledby="mission-h">
+      <section id="mission" className="mission-section" aria-labelledby="mission-h">
         <div className="section-head">
           <h2 id="mission-h">Mission telemetry</h2>
           {data?.meta?.source ? <p className="status mono">{data.meta.source}</p> : null}
