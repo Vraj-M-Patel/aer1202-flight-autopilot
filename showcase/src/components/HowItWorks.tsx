@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { LINKS } from '../data/links'
 
 const BEATS = [
@@ -16,6 +17,33 @@ const BEATS = [
 ] as const
 
 export function HowItWorks() {
+  const listRef = useRef<HTMLOListElement>(null)
+
+  useEffect(() => {
+    const root = listRef.current
+    if (!root) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduce) {
+      root.querySelectorAll('.how-beat').forEach((el) => el.classList.add('is-visible'))
+      return
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible')
+            io.unobserve(entry.target)
+          }
+        }
+      },
+      { threshold: 0.2, rootMargin: '0px 0px -8% 0px' },
+    )
+
+    root.querySelectorAll('.how-beat').forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
+
   return (
     <section className="how-section" aria-labelledby="how-h">
       <div className="section-head">
@@ -24,9 +52,9 @@ export function HowItWorks() {
           Full report →
         </a>
       </div>
-      <ol className="how-grid">
+      <ol className="how-grid" ref={listRef}>
         {BEATS.map((beat, i) => (
-          <li key={beat.title} className="how-beat">
+          <li key={beat.title} className="how-beat" style={{ transitionDelay: `${i * 90}ms` }}>
             <span className="how-index mono">{String(i + 1).padStart(2, '0')}</span>
             <h3>{beat.title}</h3>
             <p>{beat.body}</p>
