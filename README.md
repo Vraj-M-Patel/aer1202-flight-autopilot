@@ -42,4 +42,4 @@ It plays the Q2c mission and shows the Q3 hunting and fault-detection results.
 ## Author
 
 **Vraj Patel** · Aerospace GNC  
-[GitHub](https://github.com/Vraj-M-Patel) · [Portfolio](https://vrajpatell.vercel.app)
+[GitHub](https://github.com/Vraj-M-Patel) · [Portfolio](https://vraj-patel.vercel.app)
