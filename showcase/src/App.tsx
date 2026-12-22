@@ -1,15 +1,23 @@
 import { useEffect, useState } from 'react'
 import { AltitudePanel } from './components/AltitudePanel'
+import { FaultDetection } from './components/FaultDetection'
 import { GroundTrack } from './components/GroundTrack'
 import { Hero } from './components/Hero'
 import { HowItWorks } from './components/HowItWorks'
 import { MissionScrubber } from './components/MissionScrubber'
 import { ResultsGallery } from './components/ResultsGallery'
+import { RudderHunting } from './components/RudderHunting'
 import { SiteFooter } from './components/SiteFooter'
+import type { DetectionData } from './data/detectionTypes'
+import { isDetectionData } from './data/detectionTypes'
+import type { HuntingData } from './data/huntingTypes'
+import { isHuntingData } from './data/huntingTypes'
 import type { MissionData } from './data/missionTypes'
 import { useMissionPlayback } from './hooks/useMissionPlayback'
 
 const MISSION_URL = '/data/mission.json'
+const HUNTING_URL = '/data/hunting.json'
+const DETECTION_URL = '/data/detection.json'
 
 function isMissionData(value: unknown): value is MissionData {
   if (!value || typeof value !== 'object') return false
@@ -20,6 +28,10 @@ function isMissionData(value: unknown): value is MissionData {
 export default function App() {
   const [data, setData] = useState<MissionData | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // undefined = still loading; null = failed / unavailable; HuntingData = loaded
+  const [huntingData, setHuntingData] = useState<HuntingData | null | undefined>(undefined)
+  // undefined = still loading; null = failed / unavailable; DetectionData = loaded
+  const [detectionData, setDetectionData] = useState<DetectionData | null | undefined>(undefined)
   const playback = useMissionPlayback(data, { wallDurationSec: 10 })
 
   useEffect(() => {
@@ -39,6 +51,42 @@ export default function App() {
           setData(null)
           setError(e instanceof Error ? e.message : 'Failed to load mission data')
         }
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      try {
+        const res = await fetch(HUNTING_URL, { cache: 'no-cache' })
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const json: unknown = await res.json()
+        if (!isHuntingData(json)) throw new Error('Invalid hunting data')
+        if (!cancelled) setHuntingData(json)
+      } catch {
+        if (!cancelled) setHuntingData(null) // mark explicitly unavailable
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    let cancelled = false
+    ;(async () => {
+      try {
+        const res = await fetch(DETECTION_URL, { cache: 'no-cache' })
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const json: unknown = await res.json()
+        if (!isDetectionData(json)) throw new Error('Invalid detection data')
+        if (!cancelled) setDetectionData(json)
+      } catch {
+        if (!cancelled) setDetectionData(null) // mark explicitly unavailable
       }
     })()
     return () => {
@@ -107,6 +155,23 @@ export default function App() {
       </section>
 
       <HowItWorks />
+
+      {huntingData === undefined ? null : huntingData ? (
+        <RudderHunting data={huntingData} />
+      ) : (
+        <section id="hunting" className="hunting-section">
+          <p className="status">Hunting data unavailable</p>
+        </section>
+      )}
+
+      {detectionData === undefined ? null : detectionData ? (
+        <FaultDetection data={detectionData} />
+      ) : (
+        <section id="detection" className="detection-section">
+          <p className="status">Detection data unavailable</p>
+        </section>
+      )}
+
       <ResultsGallery />
       <SiteFooter />
     </main>

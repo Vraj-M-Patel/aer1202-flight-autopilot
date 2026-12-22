@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest'
-import { vi } from 'vitest'
+import { beforeEach, vi } from 'vitest'
 
 Object.defineProperty(window, 'matchMedia', {
   writable: true,
@@ -21,4 +21,8 @@ class MockIntersectionObserver {
   disconnect = vi.fn()
 }
 
-vi.stubGlobal('IntersectionObserver', MockIntersectionObserver)
+// Re-stub before each test so vi.unstubAllGlobals() in afterEach
+// doesn't silently remove it for the next test in the file.
+beforeEach(() => {
+  vi.stubGlobal('IntersectionObserver', MockIntersectionObserver)
+})

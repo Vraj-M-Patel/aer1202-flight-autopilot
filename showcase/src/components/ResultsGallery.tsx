@@ -7,22 +7,49 @@ type Figure = {
   missingNote: string
 }
 
-/** Q2c mission plots only. */
-const FIGURES: Figure[] = [
+type FigureGroup = {
+  id: string
+  label: string
+  figures: Figure[]
+}
+
+const FIGURE_GROUPS: FigureGroup[] = [
   {
-    src: '/figures/mission-ground-track.png?v=style3',
-    caption: 'Nonlinear mission ground track (Q2c)',
-    missingNote: 'Export PNG from MATLAB mission plot',
+    id: 'q2c',
+    label: 'Q2c mission',
+    figures: [
+      {
+        src: '/figures/mission-ground-track.png?v=style3',
+        caption: 'Nonlinear mission ground track (Q2c)',
+        missingNote: 'Export PNG from MATLAB mission plot',
+      },
+      {
+        src: '/figures/altitude-tracking.png?v=style3',
+        caption: 'Altitude tracking vs reference',
+        missingNote: 'Export PNG: h vs time / distance',
+      },
+      {
+        src: '/figures/cross-track-bank.png?v=style3',
+        caption: 'Cross-track error and bank during mission',
+        missingNote: 'Export PNG: y and φ time history',
+      },
+    ],
   },
   {
-    src: '/figures/altitude-tracking.png?v=style3',
-    caption: 'Altitude tracking vs reference',
-    missingNote: 'Export PNG: h vs time / distance',
-  },
-  {
-    src: '/figures/cross-track-bank.png?v=style3',
-    caption: 'Cross-track error and bank during mission',
-    missingNote: 'Export PNG: y and φ time history',
+    id: 'q3',
+    label: 'Q3 B777 lateral & faults',
+    figures: [
+      {
+        src: '/figures/b777-lateral.png?v=pad1',
+        caption: 'Dutch roll with and without yaw damper (Q3a)',
+        missingNote: 'Run export_q3_figure.m',
+      },
+      {
+        src: '/figures/b777-ftc.png?v=pad1',
+        caption: 'Aileron-only reconfiguration under hunting (Q3d)',
+        missingNote: 'Export PNG from Project_Q3 Q3(d) figure',
+      },
+    ],
   },
 ]
 
@@ -96,7 +123,9 @@ export function ResultsGallery() {
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const triggerRef = useRef<HTMLElement | null>(null)
 
-  const lightboxItems: LightboxItem[] = FIGURES.map(({ src, caption }) => ({ src, caption }))
+  // Flatten all figures from all groups for the shared lightbox
+  const allFigures: Figure[] = FIGURE_GROUPS.flatMap((g) => g.figures)
+  const lightboxItems: LightboxItem[] = allFigures.map(({ src, caption }) => ({ src, caption }))
 
   const close = useCallback(() => {
     setOpenIndex(null)
@@ -117,24 +146,36 @@ export function ResultsGallery() {
     return () => document.removeEventListener('focusin', onFocus)
   }, [openIndex])
 
+  // Track flat index offset per group for lightbox global index
+  let flatOffset = 0
+
   return (
     <section className="results-section" aria-labelledby="results-h">
       <div className="section-head">
         <h2 id="results-h">Results</h2>
-        <p className="section-kicker">Q2c mission plots from the nonlinear 6-DOF run</p>
+        <p className="section-kicker">Nonlinear 6-DOF run (Q2c) · B777 lateral &amp; FTC (Q3)</p>
       </div>
-      <div className="gallery-grid">
-        {FIGURES.map((figure, i) => (
-          <FigureSlot
-            key={figure.src}
-            figure={figure}
-            onOpen={(el) => {
-              triggerRef.current = el
-              setOpenIndex(i)
-            }}
-          />
-        ))}
-      </div>
+      {FIGURE_GROUPS.map((group) => {
+        const groupOffset = flatOffset
+        flatOffset += group.figures.length
+        return (
+          <div key={group.id} className="gallery-group">
+            <h3 className="gallery-group-label">{group.label}</h3>
+            <div className="gallery-grid">
+              {group.figures.map((figure, i) => (
+                <FigureSlot
+                  key={figure.src}
+                  figure={figure}
+                  onOpen={(el) => {
+                    triggerRef.current = el
+                    setOpenIndex(groupOffset + i)
+                  }}
+                />
+              ))}
+            </div>
+          </div>
+        )
+      })}
       {openIndex != null ? (
         <Lightbox
           items={lightboxItems}

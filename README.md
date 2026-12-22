@@ -28,9 +28,16 @@ MATLAB · Simulink · LQR / LQT · 6-DOF flight dynamics
    - `Project_Q3.m`
 4. Open the matching `.slx` models for nonlinear 6-DOF checks.
 
-## Portfolio demo
+## Showcase
 
-A public showcase page (story + interactive trajectory highlight) will link from [vrajpatell.vercel.app](https://vrajpatell.vercel.app) when ready.
+The interactive page is in `showcase/`. From that folder:
+
+```bash
+npm install
+npm run dev
+```
+
+It plays the Q2c mission and shows the Q3 hunting and fault-detection results.
 
 ## Author
 

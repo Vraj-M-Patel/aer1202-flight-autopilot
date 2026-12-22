@@ -1,5 +1,5 @@
 import { LINKS } from '../data/links'
-import { IconGitHub, IconPdf, IconPlay } from './icons'
+import { IconGitHub, IconPdf } from './icons'
 import { MissionConcept } from './MissionConcept'
 
 type Props = {
@@ -18,15 +18,6 @@ export function Hero({ onPlayMission, playDisabled }: Props) {
           nonlinear 6-DOF Simulink validation.
         </p>
         <div className="hero-actions">
-          <button
-            type="button"
-            className="btn btn-amber"
-            onClick={onPlayMission}
-            disabled={playDisabled}
-          >
-            <IconPlay />
-            Play mission
-          </button>
           <a className="btn btn-ghost" href={LINKS.pdf} target="_blank" rel="noopener noreferrer">
             <IconPdf />
             Report (PDF)

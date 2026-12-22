@@ -21,37 +21,60 @@ if ~exist('h0', 'var') || isempty(h0)
 end
 
 % --- Master time base from NED position ---
-t = out.Xe.Time(:);
-N = out.Xe.Data(:, 1);
-E = out.Xe.Data(:, 2);
+t_full = out.Xe.Time(:);
+N_full = out.Xe.Data(:, 1);
+E_full = out.Xe.Data(:, 2);
 
-% Downsample to keep the JSON small (~5 Hz)
+% Companion signals on the full Xe grid (exact logged values at matching times)
+h_full = interp1(out.h.Time, out.h.Data, t_full, 'linear', 'extrap');
+y_full = interp1(out.y.Time, out.y.Data, t_full, 'linear', 'extrap');
+k_full = interp1(out.k.Time, out.k.Data, t_full, 'previous', 'extrap');
+
+% Simulink.SimulationOutput does not support isfield(); access logs directly.
+try
+    phi_full = interp1(out.bodyangle.Time, out.bodyangle.Data(:, 1), ...
+        t_full, 'linear', 'extrap');
+catch
+    warning('export_mission:MissingBodyAngle', ...
+        'out.bodyangle missing; writing phi=0');
+    phi_full = zeros(size(t_full));
+end
+
+% Downsample to keep the JSON small (~5 Hz), but keep extrema of y/phi
+% so scrubber peaks match the MATLAB mission results.
 dt_target = 0.2;
-idx = [true; cumsum([0; diff(t)]) >= dt_target];
-% Rebuild index properly
-keep = false(size(t));
+keep = false(size(t_full));
 last = -inf;
-for i = 1:numel(t)
-    if t(i) - last >= dt_target - 1e-9
+for i = 1:numel(t_full)
+    if t_full(i) - last >= dt_target - 1e-9
         keep(i) = true;
-        last = t(i);
+        last = t_full(i);
     end
 end
+keep(1) = true;
 keep(end) = true;
-t = t(keep);
-N = N(keep);
-E = E(keep);
 
-% Interpolate companion signals onto Xe time
-h = interp1(out.h.Time, out.h.Data, t, 'linear', 'extrap');
-y = interp1(out.y.Time, out.y.Data, t, 'linear', 'extrap');
-k = interp1(out.k.Time, out.k.Data, t, 'previous', 'extrap');
+[~, i_ymin] = min(y_full);
+[~, i_ymax] = max(y_full);
+[~, i_phimin] = min(phi_full);
+[~, i_phimax] = max(phi_full);
+keep([i_ymin, i_ymax, i_phimin, i_phimax]) = true;
 
-if isfield(out, 'bodyangle')
-    phi = interp1(out.bodyangle.Time, out.bodyangle.Data(:, 1), t, 'linear', 'extrap');
-else
-    phi = zeros(size(t));
+% Also keep per-segment |y| peaks (matches Q2(c) turn-1 / turn-2 metrics)
+for seg = unique(k_full(:))'
+    idx = find(k_full == seg);
+    if isempty(idx), continue; end
+    [~, j] = max(abs(y_full(idx)));
+    keep(idx(j)) = true;
 end
+
+t = t_full(keep);
+N = N_full(keep);
+E = E_full(keep);
+h = h_full(keep);
+y = y_full(keep);
+k = k_full(keep);
+phi = phi_full(keep);
 
 % Cumulative horizontal distance
 dist = zeros(size(t));
@@ -106,4 +129,6 @@ fwrite(fid, json, 'char');
 fclose(fid);
 
 fprintf('Wrote %d samples to %s\n', numel(samples), out_file);
+fprintf('y end=%.4f m | max|y|=%.4f m | phi peak=%.2f deg | h end=%.4f m | t end=%.2f s\n', ...
+    y(end), max(abs(y)), rad2deg(max(abs(phi))), h_abs(end), t(end));
 fprintf('Open the showcase app and hard-refresh to load real mission data.\n');

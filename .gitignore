@@ -1,6 +1,10 @@
 # Redundant archive (source files are tracked individually)
 *.zip
 
+# Python cache
+__pycache__/
+*.pyc
+
 # MATLAB / Simulink local clutter
 *.asv
 *.autosave
